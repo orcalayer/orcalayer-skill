@@ -20,8 +20,8 @@ OrcaLayer exposes two surfaces:
   `/wallet-search`) work without a key on `/api/v2`.
 - **Premium features** require a key: whale-alerts, recent-trades, whale-flips,
   conviction-clusters, hot/resolved markets, live SSE, batch endpoints, AI analysis.
-- **Backtest** is reachable on `/api/v2/whale/{addr}/backtest` (key optional in practice) and is
-  the Premium product on `/api/public/v1/whale/{addr}/backtest`. Treat it as Premium — send your key.
+- **Backtest** requires a Premium key on both surfaces: `GET /api/v2/whale/{addr}/backtest` with
+  `X-API-Key`, or `/api/public/v1/whale/{addr}/backtest` with `Bearer`. Without a key it returns **401**.
 
 Every response carries `X-RateLimit-*` headers. Categories: `CRYPTO`, `POLITICS`, `SPORTS`,
 `GEOPOLITICS`, `ECONOMICS`, `TECH`.
