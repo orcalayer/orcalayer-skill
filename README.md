@@ -39,11 +39,12 @@ consensus, or copy-trade backtesting.
 ## Setup
 
 ```bash
-pip install orcalayer            # official SDK (v0.1.3)
+pip install orcalayer            # official SDK (v0.2.0)
 export ORCALAYER_API_KEY=...     # Premium key — get one at https://orcalayer.com/pricing
 ```
 
-- **The leaderboard is keyless** — don't pass a key to it (a non-Premium key returns 403).
+- **The leaderboard is keyless** — prefer a keyless client for it and other public reads (a
+  non-Premium key still works via the SDK's v0.2 public fallback, but adds a wasted round-trip).
 - Public reads (wallet, market, ISW) work without a key; Premium features (whale-alerts,
   backtest, live SSE, batch) need the key.
 

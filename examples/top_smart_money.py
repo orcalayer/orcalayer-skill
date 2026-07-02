@@ -1,13 +1,13 @@
 """Top smart-money wallets in a category (keyless).
 
 Run: python examples/top_smart_money.py
-No API key needed — the leaderboard is keyless. Do NOT pass a key here.
+No API key needed — the leaderboard is keyless; a keyless client is cleanest here.
 """
 from orcalayer import OrcaLayer
 
 CATEGORY = "CRYPTO"   # CRYPTO | POLITICS | SPORTS | GEOPOLITICS | ECONOMICS | TECH
 
-oc = OrcaLayer()  # anonymous on purpose; a non-Premium key would 403 the leaderboard
+oc = OrcaLayer()  # anonymous on purpose — cleanest for the public leaderboard
 try:
     board = oc.leaderboard(sort="pnl", category=CATEGORY, filter="smart", limit=10)
 finally:

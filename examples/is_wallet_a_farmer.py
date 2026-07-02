@@ -4,15 +4,16 @@ Run: python examples/is_wallet_a_farmer.py 0xWALLET
 Wallet overview + positions are public reads — no key required.
 """
 import sys
-from orcalayer import OrcaLayer
+from orcalayer import OrcaLayer, WalletComputingError
 
 addr = sys.argv[1] if len(sys.argv) > 1 else "0xc67a7ec12f9982d17ce8063b3c4ad766cc37f0b6"
 
 oc = OrcaLayer()
 try:
-    ov = oc.wallet_overview(addr, poll=True)
-    if ov.get("status") == "computing":
-        print(f"Stats still computing — retry in ~{ov.get('retry_after_seconds')}s.")
+    try:
+        ov = oc.wallet_overview(addr, poll=True)
+    except WalletComputingError as exc:
+        print(f"Stats still computing — retry in ~{exc.retry_after:.0f}s.")
         raise SystemExit
     pos = oc.wallet_positions(addr, limit=50)
 finally:

@@ -13,9 +13,10 @@ OrcaLayer exposes two surfaces:
 | Premium product | `/api/public/v1/*` | `Authorization: Bearer <key>` **or** `X-API-Key: <key>` | 600 req/min, no daily cap. Proxies to `/api/v2/*` after auth. |
 
 **Key rules (verified):**
-- **Leaderboard:** call it **keyless**. A keyless call returns 200. Passing a *non-Premium*
-  key through the SDK/premium path triggers a Premium check and returns **403** — so the safe
-  habit is "no key for the leaderboard".
+- **Leaderboard:** call it **keyless** — a keyless call returns 200. Passing a *non-Premium*
+  key routes through the Premium surface; the SDK (v0.2+) then automatically retries anonymously
+  on `/api/v2`, so the call still succeeds, at the cost of a wasted round-trip and a one-time
+  warning. Prefer a keyless client for public reads.
 - **Public reads** (`/wallet/*`, `/market/*`, `/markets/search`, `/isw/*`, `/hot-traders`,
   `/wallet-search`) work without a key on `/api/v2`.
 - **Premium features** require a key: whale-alerts, recent-trades, whale-flips,
@@ -26,7 +27,7 @@ OrcaLayer exposes two surfaces:
 Every response carries `X-RateLimit-*` headers. Categories: `CRYPTO`, `POLITICS`, `SPORTS`,
 `GEOPOLITICS`, `ECONOMICS`, `TECH`.
 
-## Python SDK (v0.1.3)
+## Python SDK (v0.2.0)
 
 `pip install orcalayer`. Construct once; it makes no network call until a method is used.
 
@@ -46,8 +47,8 @@ Methods (exact signatures):
 | `whale_alerts` | `(*, minutes=10, wallet=None, market_id=None, min_usd=10, smart_only=True, limit=50, category=None) -> dict` | **Premium** |
 | `close` | `() -> None` | — |
 
-`poll=True` blocks (~up to 60s) while a heavy wallet computes; `poll=False` returns a
-`WalletComputingError` immediately so you can retry. Exceptions:
+`poll=True` blocks (~up to 60s) while a heavy wallet computes, then raises `WalletComputingError`;
+`poll=False` raises it immediately so you can retry. Exceptions:
 `OrcaLayerError`, `APIError`, `AuthenticationError`, `PremiumRequiredError`, `RateLimitError`,
 `ServerError`, `WalletComputingError`.
 
@@ -65,11 +66,15 @@ conviction-clusters, or whale-flips — use REST for those.
 
 ### Wallet (public read)
 - `GET /api/v2/wallet/{address}` → `{address, name, is_smart, is_farmer, is_bot, primary_category}`
-- `GET /api/v2/wallet/{address}/overview` → `{wallet, name, stats:{total_pnl, win_rate,
-  markets_traded, rank_pnl_pct}}` (SDK `wallet_overview` returns a richer
-  `{profile, overview, stats, categories, rankings}` shape)
-- `GET /api/v2/wallet/{address}/positions?limit=` → `{positions:[{question, outcome, side,
-  current_value, pnl, pnl_pct, avg_entry, current_price, category}], count}`
+- `GET /api/v2/wallet/{address}/overview` → `{profile:{name, pseudonym, address, proxy_wallet},
+  overview:{total_trades, total_markets, total_volume, profit_factor, active_count, closed_count,
+  first_trade, last_trade, ...}, stats:{is_smart, win_rate, market_win_rate, total_pnl,
+  profit_factor, resolved, wins, losses, unrealized_pnl, pnl_24h, pnl_7d, ...}, categories,
+  rankings, degraded, as_of}` — the SDK returns this verbatim, no reshaping.
+- `GET /api/v2/wallet/{address}/positions` → `{positions:[{question, outcome, side,
+  current_value, pnl, pnl_pct, avg_entry, current_price, category}], count}` — returns the
+  full open-position set; the API ignores `limit`/`offset` and does not guarantee order, so
+  page and sort (e.g. by `current_value`) client-side.
 - `GET /api/v2/wallet/{address}/closed?limit=&offset=` → `{positions:[{condition_id, question,
   side, outcome, tokens, cost, avg_entry, current_price, pnl, category, closed}], total}`
 - `GET /api/v2/wallet/{address}/closed-insights` → best/worst category, biggest win, hedged %

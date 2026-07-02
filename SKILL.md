@@ -24,14 +24,16 @@ have returned?".
 ## Setup
 
 - **Base URL:** `https://orcalayer.com`
-- **Python SDK (recommended):** `pip install orcalayer` (v0.1.3). The SDK covers the five core
+- **Python SDK (recommended):** `pip install orcalayer` (v0.2.0). The SDK covers the five core
   read methods; everything else is a plain REST GET.
 - **API key:** set `ORCALAYER_API_KEY` in the environment. Get one at
   https://orcalayer.com/pricing. Send it as `Authorization: Bearer <key>` **or** `X-API-Key: <key>`.
 
-### Auth rule — read this so you don't 403 yourself
-- **Leaderboard is keyless. Call it WITHOUT a key.** Passing a non-Premium key triggers a
-  Premium check and returns **403**; a keyless call always works.
+### Auth rule
+- **Leaderboard and public reads are keyless — prefer a keyless client for them.** Passing a
+  non-Premium key routes through the Premium surface; the SDK (v0.2+) then falls back to
+  anonymous access automatically, so the call still works, but you pay a wasted round-trip and a
+  one-time warning. Cleanest is `OrcaLayer()` with no key for public calls.
 - **Public reads** (wallet profile/overview/positions/closed, market detail/search, ISW status)
   work **without a key** (rate-limited per IP).
 - **Premium features** (whale-alerts, recent-trades, whale-flips, conviction-clusters,
@@ -64,8 +66,8 @@ oc = OrcaLayer()                       # public read, keyless
 ov = oc.wallet_overview("0xbacd...")   # {profile, overview, stats, categories, rankings}
 pos = oc.wallet_positions("0xbacd...", limit=15)
 ```
-`wallet_overview` may return `{"status": "computing", "retry_after_seconds": N}` for a heavy
-cold wallet — call again after the delay. Read `stats.is_smart`, `stats.win_rate`,
+`wallet_overview` raises `WalletComputingError` (with `.retry_after`) for a heavy cold wallet
+whose stats aren't ready yet — catch it and retry after the delay. Read `stats.is_smart`, `stats.win_rate`,
 `stats.total_pnl`, `overview.profit_factor`. Deeper history: REST `GET /api/v2/wallet/{addr}/closed`,
 `/closed-insights`, `/alignment`, `/pnl-history` (all keyless).
 
