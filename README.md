@@ -61,6 +61,7 @@ ORCALAYER_API_KEY=... python examples/backtest_follow.py 0xWALLET   # Premium
   https://orcalayer.com/docs/api
 - **Pricing / API key:** https://orcalayer.com/pricing
 - **MCP server:** https://github.com/orcalayer/orcalayer-mcp
+- **Client libraries:** Python `pip install orcalayer` (https://github.com/orcalayer/orcalayer-python), TypeScript `npm install orcalayer` (https://github.com/orcalayer/orcalayer-js)
 - **Backtest cookbook (notebooks):** https://github.com/orcalayer/polymarket-backtest-cookbook
 
 ## Safety
